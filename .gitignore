@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment files
+.env
+*.env
+.env.*
+.envrc
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Build / Dist / Caches
+build/
+dist/
+.eggs/
+.wheelhouse/
+.cache/
+coverage/
+htmlcov/
+.pytest_cache/
+pip-wheel-metadata/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Node (if any frontend later)
+node_modules/
+
+# Project outputs
+output/
+
+# SQLite / local dbs
+*.sqlite3

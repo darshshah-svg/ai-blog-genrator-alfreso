@@ -1,0 +1,17 @@
+# cSPell:disable
+# Core dependencies with pinned versions for reproducibility
+pydantic==2.8.2
+langchain==0.3.7
+langchain-openai==0.2.5
+langchain-community==0.3.7
+litellm==1.51.0
+sentence-transformers==2.7.0
+numpy==1.26.4
+faiss-cpu==1.8.0
+torch==2.1.2
+transformers==4.36.2
+python-dotenv==1.0.1
+
+# Additional dependencies that might be needed
+requests==2.31.0
+urllib3==2.1.0   

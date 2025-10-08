@@ -1,0 +1,48 @@
+SEO PERFORMANCE REPORT
+==================================================
+
+ARTICLE INFORMATION:
+Title: Luxury Destination Wedding Catering in Gurgaon
+Meta Title: Premium Catering Services in Ahmedabad for Your Events
+Meta Description: Discover the best catering services in Ahmedabad for weddings, corporate events, and more. Customized menus and exceptional service await!
+URL Slug: premium-catering-services-ahmedabad
+URL: https://example-catering.com/blog/premium-catering-services-ahmedabad
+Canonical URL: https://example-catering.com/blog/premium-catering-services-ahmedabad
+Keywords Used: Catering Services, Outdoor Caterings, Wedding Caterings, Pre-Wedding Events, Post-Wedding Event, Birthday Parties, Intimate Gatherings, Corporate Events, Launch Events, Bespoke Events, Event Planners, Wedding Planners, Pan-Indian Cuisines, Global Cuisines, Curated Menus, Customized Menus, Grand Weddings, Premium Catering Services, Culinary Art, Event Catering, Luxury Caterings, Luxury Events, Gourmet Food, Ahmedabad, best caterers in Ahmedabad, wedding catering services in Ahmedabad, corporate catering Ahmedabad, outdoor party catering Ahmedabad, best caterers in Ahmedabad for wedding, best caterers in Ahmedabad for birthday party, best caterers in Ahmedabad for corporate events, Post-Wedding Parties, catering, event, food, wedding, caterer, delhi, read, service, good, max
+Keyword Count: 42
+Word Count: 1101
+Generated At: 2025-09-24 10:34:07.374061
+Internal Links: 2
+
+SEO PERFORMANCE:
+Overall SEO Score: 90/100
+Passed Threshold: True
+Iteration Number: 1
+
+DETAILED METRICS:
+- Title/Meta Optimization: 15/15 (Weight: 15)
+  Feedback: Excellent title and meta optimization
+
+- Keyword Integration: 22/25 (Weight: 25)
+  Feedback: Excellent keyword integration
+
+- Service + Location Keywords: 14/20 (Weight: 20)
+  Feedback: Good location targeting, add more service-location combinations
+
+- Heading Structure: 10/10 (Weight: 10)
+  Feedback: Good heading structure
+
+- Word Count: 10/10 (Weight: 10)
+  Feedback: Appropriate word count
+
+- Readability & Engagement: 10/10 (Weight: 10)
+  Feedback: Good readability and engagement
+
+- FAQ Section: 4/5 (Weight: 5)
+  Feedback: Good FAQ section
+
+- Internal Linking: 5/5 (Weight: 5)
+  Feedback: Good internal linking
+
+IMPROVEMENT SUGGESTIONS:
+- Good location targeting, add more service-location combinations

@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  blog-generator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      # Load environment variables from .env file
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+    volumes:
+      # Mount directories for persistent data
+      - ./database:/app/database
+      - ./output:/app/output
+      - ./report:/app/report
+      - ./metadata:/app/metadata
+      - ./vector_store:/app/vector_store
+      # Persist model caches to speed up subsequent runs
+      - ./model_cache:/app/.cache
+      # Mount event packages file
+      - ./event_packages.txt:/app/event_packages.txt:ro
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    networks:
+      - blog-network
+
+  # Optional: Add a simple web interface in the future
+  # web-interface:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.web
+  #   ports:
+  #     - "8080:8080"
+  #   depends_on:
+  #     - blog-generator
+  #   networks:
+  #     - blog-network
+
+networks:
+  blog-network:
+    driver: bridge
+
+volumes:
+  blog-data:
+    driver: local

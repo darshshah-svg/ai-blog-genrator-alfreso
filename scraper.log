@@ -1,0 +1,96 @@
+INFO:root:Scraping https://blog.venuelook.com/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://blog.venuelook.com/tag/kitty-party-games
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://blog.venuelook.com/tag/bridal-makeup
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://blog.venuelook.com/how-to-negotiate-with-vendors-without-compromising-on-quality.html
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://blog.venuelook.com/tag/wedding-ceremony
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://blog.venuelook.com/tag/christmas
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://fossetta.in/blogs
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://fossetta.in/blogs?page=2
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://fossetta.in/blogs
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://fossetta.in/blogs?page=2
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://vishwashcaterers.com/blog
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://www.maharajacaterer.com/category/caterers-in-kolkata/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://thefoodaffairs.com/blog-standard/page/2/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://thefoodaffairs.com/blog-standard/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://baraatcatering.com/blog/page/2/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://bhandaryskitchen.com/blog-classic/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://www.prasidhcaterers.com/blog/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://fossetta.in/blogs
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://fossetta.in/blogs?page=2
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://vishwashcaterers.com/blog
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://www.maharajacaterer.com/category/caterers-in-kolkata/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://thefoodaffairs.com/blog-standard/page/2/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://thefoodaffairs.com/blog-standard/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://baraatcatering.com/blog/page/2/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Scraping https://bhandaryskitchen.com/blog-classic/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://www.prasidhcaterers.com/blog/
+INFO:root:Saved keywords to /home/harsh/Downloads/Darsh/single shot blog genrator/database/keywords.csv
+INFO:root:Saved titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://fossetta.in/blogs
+ERROR:root:Error saving keywords to CSV: 'keyword'
+INFO:root:Dedup: skipped 13 duplicate title rows
+INFO:root:Saved 0 titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://fossetta.in/blogs?page=2
+ERROR:root:Error saving keywords to CSV: 'keyword'
+INFO:root:Dedup: skipped 13 duplicate title rows
+INFO:root:Saved 0 titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://vishwashcaterers.com/blog
+ERROR:root:Error saving keywords to CSV: 'keyword'
+INFO:root:Scraping https://www.maharajacaterer.com/category/caterers-in-kolkata/
+ERROR:root:Error saving keywords to CSV: 'keyword'
+INFO:root:Scraping https://thefoodaffairs.com/blog-standard/page/2/
+ERROR:root:Error saving keywords to CSV: 'keyword'
+INFO:root:Dedup: skipped 11 duplicate title rows
+INFO:root:Saved 0 titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://thefoodaffairs.com/blog-standard/
+ERROR:root:Error saving keywords to CSV: 'keyword'
+INFO:root:Dedup: skipped 12 duplicate title rows
+INFO:root:Saved 0 titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://baraatcatering.com/blog/page/2/
+ERROR:root:Error saving keywords to CSV: 'keyword'
+INFO:root:Scraping https://bhandaryskitchen.com/blog-classic/
+ERROR:root:Error saving keywords to CSV: 'keyword'
+INFO:root:Dedup: skipped 3 duplicate title rows
+INFO:root:Saved 1 titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
+INFO:root:Scraping https://www.prasidhcaterers.com/blog/
+ERROR:root:Error saving keywords to CSV: 'keyword'
+INFO:root:Dedup: skipped 6 duplicate title rows
+INFO:root:Saved 0 titles to /home/harsh/Downloads/Darsh/single shot blog genrator/database/blog_titles.csv
