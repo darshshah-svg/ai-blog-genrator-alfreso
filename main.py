@@ -226,6 +226,10 @@ class TokenUsageTracker:
         """
         try:
             # Extract token usage from response
+            if response is None:
+                logger.warning(f"Response is None for {usage_type}, cannot log usage")
+                return
+            
             usage = response.usage if hasattr(response, 'usage') else None
             if not usage:
                 logger.warning(f"No usage data in response for {usage_type}")
@@ -507,6 +511,82 @@ class ContentGeneratorAgent:
         # Normalize whitespace
         cleaned = re.sub(r"\s+", " ", cleaned).strip()
         return cleaned
+    def generate_titles_with_reference(self, num: int = 10, reference_titles: List[str] = None) -> List[str]:
+        """Generate NEW unique titles using scraped titles as reference/inspiration"""
+        if reference_titles is None:
+            reference_titles = []
+        
+        keywords_str = ", ".join(Config.PRIMARY_KEYWORDS + Config.LOCATION_KEYWORDS + Config.EVENT_KEYWORDS)
+        event_packages = self._load_event_offerings()
+        
+        # Format reference titles as examples
+        reference_examples_text = ""
+        if reference_titles:
+            reference_examples_text = "\n\nReference Titles from Competitors (use these as INSPIRATION, create SIMILAR but UNIQUE titles):\n"
+            for i, title in enumerate(reference_titles[:15], 1):
+                reference_examples_text += f"{i}. {title}\n"
+        
+        prompt = f"""
+Generate {num} BRAND NEW, UNIQUE blog title ideas for a premium catering business in Ahmedabad.
+
+CRITICAL INSTRUCTIONS:
+1. Use the reference titles below as INSPIRATION ONLY - DO NOT copy them directly
+2. Create SIMILAR style titles but with DIFFERENT wording, angles, and focus
+3. Make each title UNIQUE and creative
+4. Focus on Ahmedabad specifically
+5. Use these keywords naturally: {keywords_str}
+6. Incorporate these offerings: {event_packages}
+7. NO prices, amounts, or package names
+8. Length: 50-70 characters
+9. Mix categories: Wedding, Corporate, Birthday, Luxury, Cuisine, Event Planning
+{reference_examples_text}
+
+EXAMPLES OF WHAT TO DO:
+Reference: "Best Caterers in Delhi for Weddings"
+✅ GOOD: "Top Wedding Catering Experts in Ahmedabad 2025"
+✅ GOOD: "Ahmedabad's Premier Wedding Food Services"
+❌ BAD: "Best Caterers in Ahmedabad for Weddings" (too similar!)
+
+Reference: "Luxury Event Catering Services"
+✅ GOOD: "Exclusive Gourmet Catering for Upscale Events in Ahmedabad"
+✅ GOOD: "Premium Event Dining Experiences in Ahmedabad"
+❌ BAD: "Luxury Event Catering Services in Ahmedabad" (too similar!)
+
+Now generate {num} UNIQUE titles:
+1.
+2.
+3.
+...
+"""
+        
+        try:
+            os.environ["OPENAI_API_KEY"] = Config.OPENAI_API_KEY
+            response = litellm.completion(
+                model=self.model_name,
+                messages=[{"role": "user", "content": prompt}],
+                max_tokens=2000,
+                temperature=0.8  # Higher temperature for more creativity
+            )
+            
+            if response:
+                self.token_tracker.log_usage("generate_titles_with_reference", response, self.model_name)
+            
+            content = response.choices[0].message.content
+            titles = []
+            for line in content.split('\n'):
+                if re.match(r'^\d+\.\s', line.strip()):
+                    title = re.sub(r'^\d+\.\s', '', line.strip())
+                    if title:  # Only add non-empty titles
+                        titles.append(title)
+            
+            logger.info(f"Generated {len(titles)} new unique titles using reference")
+            return titles[:num]
+        except Exception as e:
+            logger.error(f"Error generating titles with reference: {e}")
+            logger.error(f"Error type: {type(e).__name__}")
+            # Fallback to regular title generation
+            return self.generate_titles(num)
+    
     def generate_titles(self, num: int = 100) -> List[str]:
         """Generate unique SEO-optimized titles using LLM, based on reference examples"""
         keywords_str = ", ".join(Config.PRIMARY_KEYWORDS + Config.LOCATION_KEYWORDS + Config.EVENT_KEYWORDS)
@@ -572,6 +652,9 @@ Output as numbered list:
                 max_tokens=3000,
                 temperature=0.7
             )
+            
+            # Log token usage
+            self.token_tracker.log_usage("generate_titles", response, self.model_name)
            
             content = response.choices[0].message.content
             titles = []
@@ -597,10 +680,18 @@ Output as numbered list:
                 max_tokens=200,
                 temperature=0.5
             )
+            
+            # Log token usage
+            if response:
+                self.token_tracker.log_usage("generate_short_description", response, self.model_name)
+            else:
+                logger.warning("generate_short_description: No response received, cannot log tokens")
+            
             summary = response.choices[0].message.content.strip()
             return self._strip_price_info(summary)
         except Exception as e:
             logger.error(f"Error generating short description: {e}")
+            logger.error(f"Error type: {type(e).__name__}")
             return "Short description generation failed."
 
     def generate_article(self, title: str, reference_text: str = "",
@@ -621,6 +712,13 @@ Output as numbered list:
                 max_tokens=8000,
                 temperature=0.7
             )
+            
+            # Log token usage
+            if response:
+                self.token_tracker.log_usage("generate_article", response, self.model_name)
+            else:
+                logger.warning("generate_article: No response received, cannot log tokens")
+            
             content = response.choices[0].message.content
             logger.info(f"Raw LLM response length: {len(content)} characters")
             logger.info(f"First 200 chars: {content[:200]}")
@@ -628,6 +726,9 @@ Output as numbered list:
             return self._parse_article_response(content, title, target_keywords)
         except Exception as e:
             logger.error(f"Error generating article: {e}")
+            logger.error(f"Error type: {type(e).__name__}")
+            if "rate limit" in str(e).lower():
+                logger.error("⚠️ Rate limit hit - API call failed, no tokens logged")
             return self._create_fallback_article(title, target_keywords)
     def _create_content_prompt(self, title: str, reference_text: str,
                               target_keywords: List[str], internal_link_hints: List[Dict]) -> str:
@@ -771,25 +872,28 @@ FAQ_SECTION:
                 safe_title.lower().replace(" ", "-").replace('"', '')[:50]
             )
 
-            # Clean and validate extracted values
-            meta_title = meta_title.strip().replace('"', '') if meta_title else safe_title[:60]
-            meta_description = meta_description.strip().replace('"', '') if meta_description else "Professional catering services in Ahmedabad"
-            url_slug = url_slug.strip().replace('"', '') if url_slug else safe_title.lower().replace(" ", "-")[:50]
+            # Clean and validate extracted values - Remove ** markers and quotes
+            meta_title = meta_title.strip().replace('"', '').replace('**', '').strip() if meta_title else safe_title[:60]
+            meta_description = meta_description.strip().replace('"', '').replace('**', '').strip() if meta_description else "Professional catering services in Ahmedabad"
+            url_slug = url_slug.strip().replace('"', '').replace('**', '').strip() if url_slug else safe_title.lower().replace(" ", "-")[:50]
 
-            # Strip any price/package info from meta fields, then ensure proper lengths
-            meta_title = self._strip_price_info(meta_title)
-            meta_description = self._strip_price_info(meta_description)
+            # Strip any price/package info and ** markers from meta fields, then ensure proper lengths
+            meta_title = self._strip_price_info(meta_title).replace('**', '').strip()
+            meta_description = self._strip_price_info(meta_description).replace('**', '').strip()
+            url_slug = url_slug.replace('**', '').strip()
             meta_title = meta_title[:60] if len(meta_title) > 60 else meta_title
             meta_description = meta_description[:156] if len(meta_description) > 156 else meta_description
             url_slug = url_slug[:50] if len(url_slug) > 50 else url_slug
 
-            # Extract main HTML content and sanitize to remove any prices/packages and embedded JSON-LD
+            # Extract main HTML content and sanitize to remove any prices/packages, ** markers, and embedded JSON-LD
             html_content = self._extract_html_content(content)
             html_content = self._strip_price_info(html_content)
             html_content = self._strip_json_ld(html_content)
+            html_content = html_content.replace('**', '').strip()
             faq_section = self._extract_section(content, "FAQ_SECTION:", "JSON_LD_SCHEMA:") or self._generate_default_faq()
             faq_section = self._strip_price_info(faq_section)
             faq_section = self._strip_json_ld(faq_section)
+            faq_section = faq_section.replace('**', '').strip()
            
             # Extract JSON-LD schema
             json_ld = self._extract_json_ld(content) or self._generate_default_schema(safe_title)
@@ -1700,12 +1804,14 @@ class BlogGeneratorOrchestrator:
         """Generate a single article for title t and return (title, seo_score).
         Exceptions are propagated to the caller for handling.
         """
+        logger.info(f"🚀 Starting generation for: {t}")
         article, report = self.generate_blog(t, target_keywords=merged_keywords)
+        logger.info(f"✅ Completed generation for: {t} with SEO score {report.overall_score}/100")
         return t, report.overall_score
 
     def generate_from_scraped_data(self, run_scrape: bool = False, max_articles: int = 10, top_keywords: int = 50) -> None:
-        """Optionally run web scraping, then generate articles from scraped titles while
-        keeping the hardcoded keywords primary and appending scraped keywords.
+        """Optionally run web scraping, then use scraped titles as REFERENCE to generate NEW unique titles using LLM.
+        The scraped titles are used as inspiration/examples, NOT used directly.
         """
         try:
             if run_scrape:
@@ -1717,21 +1823,50 @@ class BlogGeneratorOrchestrator:
                 except Exception as e:
                     logger.warning(f"Web scraping step failed or not available: {e}")
 
-            titles = self._load_scraped_titles(max_titles=max_articles)
-            if not titles:
-                print("No scraped titles found to generate from.")
-                return
-
-            # Normalize titles to Ahmedabad and dedupe after normalization
-            normalized_titles: List[str] = []
-            seen_norm = set()
-            for t in titles:
+            # Load scraped titles as REFERENCE/INSPIRATION for LLM
+            scraped_titles_reference = self._load_scraped_titles(max_titles=50)  # Load more for better reference
+            if not scraped_titles_reference:
+                logger.warning("No scraped titles found for reference, using default examples")
+                scraped_titles_reference = []
+            
+            # Normalize scraped titles to Ahmedabad for reference
+            normalized_reference = []
+            for t in scraped_titles_reference[:20]:  # Use top 20 as examples
                 nt = self._normalize_title_location(t)
-                k = nt.lower()
-                if k not in seen_norm:
-                    seen_norm.add(k)
-                    normalized_titles.append(nt)
-            titles = normalized_titles
+                normalized_reference.append(nt)
+            
+            logger.info(f"Using {len(normalized_reference)} scraped titles as reference for LLM")
+            print(f"\n📚 Using {len(normalized_reference)} scraped titles as inspiration...")
+            
+            # Generate NEW unique titles using LLM with scraped titles as reference
+            print(f"🤖 Generating {max_articles} NEW unique titles using AI...")
+            titles = self.content_generator.generate_titles_with_reference(
+                num=max_articles,
+                reference_titles=normalized_reference
+            )
+            
+            # CRITICAL: Filter out already-generated articles to avoid duplicates
+            existing_articles = self.csv_manager.get_all_articles()
+            existing_titles_lower = {art['title'].lower().strip() for art in existing_articles}
+            logger.info(f"Found {len(existing_titles_lower)} existing articles in database")
+            
+            new_titles = []
+            skipped_count = 0
+            for t in titles:
+                if t.lower().strip() not in existing_titles_lower:
+                    new_titles.append(t)
+                else:
+                    skipped_count += 1
+                    logger.info(f"⏭️  Skipping already-generated article: {t}")
+            
+            titles = new_titles
+            logger.info(f"✅ After filtering: {len(titles)} new titles to generate, {skipped_count} skipped (already exist)")
+            print(f"\n📊 Found {len(titles)} new titles to generate ({skipped_count} already exist, skipped)")
+            
+            if not titles:
+                print("⚠️  All titles have already been generated! No new articles to create.")
+                print("💡 Tip: Run option 3 (with scraping) to get fresh titles, or use option 1 to enter custom titles.")
+                return
 
             scraped_kws = self._load_scraped_keywords(top_n=top_keywords)
             # Keep user's important keywords first
@@ -1871,6 +2006,7 @@ class BlogGeneratorOrchestrator:
             
             # Only save if it meets both SEO threshold and word count requirements
             word_count_ok = Config.MIN_WORD_COUNT <= best_article.word_count <= Config.MAX_WORD_COUNT
+            logger.info(f"📊 Final check - SEO: {final_report.overall_score}/{Config.SEO_THRESHOLD}, Word count: {best_article.word_count} ({Config.MIN_WORD_COUNT}-{Config.MAX_WORD_COUNT})")
             if final_report.overall_score >= Config.SEO_THRESHOLD and word_count_ok:
                 # Generate short description
                 full_content = best_article.content_html + best_article.faq_section
@@ -1909,14 +2045,15 @@ class BlogGeneratorOrchestrator:
                     base_name = re.sub(r'[^a-zA-Z0-9 ]', '', best_article.title).replace(' ', '_')
                     json_filename = base_name + '.json'
                     combined_html = f"{best_article.content_html}\n{best_article.faq_section}"
+                    # Remove ** markers from all output fields
                     json_payload = {
-                        "title": best_article.title,
+                        "title": best_article.title.replace('**', '').strip(),
                         "generated_time": str(best_article.generated_at.strftime('%Y-%m-%d %H:%M:%S')),
-                        "meta_description": best_article.metadata.description,
-                        "article_content": combined_html,
+                        "meta_description": best_article.metadata.description.replace('**', '').strip(),
+                        "article_content": combined_html.replace('**', '').strip(),
                         "image_path": "",
                         "image_description": "",
-                        "excerpt": short_description,
+                        "excerpt": short_description.replace('**', '').strip(),
                         "category": "Catering",
                         "keywords": best_article.metadata.keywords[:10],  # Limit to top 10 keywords
                     }
@@ -1925,15 +2062,17 @@ class BlogGeneratorOrchestrator:
                 except Exception as e:
                     logger.warning(f"Failed to write JSON output: {e}")
                
-                logger.info(f"✅ Blog generation completed. Final SEO score: {final_report.overall_score}")
+                logger.info(f"✅ Blog generation completed and SAVED. Final SEO score: {final_report.overall_score}")
+                print(f"💾 Article saved: {best_article.title}")
                 return best_article, final_report
             else:
                 error_msg = ""
                 if final_report.overall_score < Config.SEO_THRESHOLD:
-                    error_msg = f"Article failed to meet SEO threshold of {Config.SEO_THRESHOLD}%. Best score: {final_report.overall_score}%"
+                    error_msg = f"❌ Article NOT SAVED - Failed SEO threshold: {final_report.overall_score}% < {Config.SEO_THRESHOLD}%"
                 elif not word_count_ok:
-                    error_msg = f"Article failed word count requirement. Current: {best_article.word_count} words (required: {Config.MIN_WORD_COUNT}-{Config.MAX_WORD_COUNT} words)"
-                logger.warning(f"❌ {error_msg}")
+                    error_msg = f"❌ Article NOT SAVED - Failed word count: {best_article.word_count} words (required: {Config.MIN_WORD_COUNT}-{Config.MAX_WORD_COUNT})"
+                logger.warning(error_msg)
+                print(error_msg)
                 raise Exception(error_msg)
         else:
             error_msg = "Failed to generate any valid article"
@@ -1980,8 +2119,28 @@ class BlogGeneratorOrchestrator:
     def generate_batch_articles(self, num_titles: int = 10):
         """Generate batch of articles automatically"""
         titles = self.content_generator.generate_titles(num_titles)
-        for i, title in enumerate(titles, 1):
-            print(f"\nGenerating article {i}/{num_titles}: {title}")
+        
+        # Filter out already-generated articles
+        existing_articles = self.csv_manager.get_all_articles()
+        existing_titles_lower = {art['title'].lower().strip() for art in existing_articles}
+        
+        new_titles = []
+        skipped_count = 0
+        for t in titles:
+            if t.lower().strip() not in existing_titles_lower:
+                new_titles.append(t)
+            else:
+                skipped_count += 1
+                print(f"⏭️  Skipping already-generated: {t}")
+        
+        print(f"\n📊 {len(new_titles)} new titles to generate, {skipped_count} skipped (already exist)")
+        
+        if not new_titles:
+            print("⚠️  All generated titles already exist! Try generating more titles or use custom titles.")
+            return
+        
+        for i, title in enumerate(new_titles, 1):
+            print(f"\nGenerating article {i}/{len(new_titles)}: {title}")
             try:
                 article, seo_report = self.generate_blog(title)
                 print(f"✅ Successfully generated article: {title}")
